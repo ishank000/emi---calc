@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { LoanEmiCalculator } from './LoanEmiCalculator';
@@ -17,9 +17,9 @@ describe('LoanEmiCalculator', () => {
     const user = userEvent.setup();
     render(<LoanEmiCalculator />);
 
-    const amountInput = screen.getByLabelText(/loan amount/i);
-    const rateInput = screen.getByLabelText(/annual interest rate/i);
-    const tenureInput = screen.getByLabelText(/loan tenure/i);
+    const amountInput = screen.getByRole('textbox', { name: /loan amount/i });
+    const rateInput = screen.getByRole('textbox', { name: /annual interest rate/i });
+    const tenureInput = screen.getByRole('textbox', { name: /loan tenure/i });
 
     await user.clear(amountInput);
     await user.type(amountInput, '120000');
@@ -41,7 +41,7 @@ describe('LoanEmiCalculator', () => {
     const onCalculate = vi.fn();
     render(<LoanEmiCalculator onCalculate={onCalculate} />);
 
-    const amountInput = screen.getByLabelText(/loan amount/i);
+    const amountInput = screen.getByRole('textbox', { name: /loan amount/i });
     await user.clear(amountInput);
     await user.type(amountInput, '500');
 
@@ -53,18 +53,30 @@ describe('LoanEmiCalculator', () => {
     expect(onCalculate).toHaveBeenLastCalledWith(null);
   });
 
-  it('applies presets and resets cleanly to defaults', async () => {
+  it('applies presets, responds to range sliders, and resets cleanly to defaults', async () => {
     const user = userEvent.setup();
     render(<LoanEmiCalculator defaultAmount="500000" defaultInterestRate="10.5" defaultTenure="5" />);
 
     await user.click(screen.getByRole('button', { name: 'Home' }));
-    expect(screen.getByLabelText(/loan amount/i)).toHaveValue('5000000');
-    expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue('8.5');
-    expect(screen.getByLabelText(/loan tenure/i)).toHaveValue('20');
+    expect(screen.getByRole('textbox', { name: /loan amount/i })).toHaveValue('5000000');
+    expect(screen.getByRole('textbox', { name: /annual interest rate/i })).toHaveValue('8.5');
+    expect(screen.getByRole('textbox', { name: /loan tenure/i })).toHaveValue('20');
+
+    const amountSlider = screen.getByRole('slider', { name: /adjust loan amount/i });
+    fireEvent.change(amountSlider, { target: { value: '1000000' } });
+    expect(screen.getByRole('textbox', { name: /loan amount/i })).toHaveValue('1000000');
+
+    const rateSlider = screen.getByRole('slider', { name: /adjust annual interest rate/i });
+    fireEvent.change(rateSlider, { target: { value: '9.5' } });
+    expect(screen.getByRole('textbox', { name: /annual interest rate/i })).toHaveValue('9.5');
+
+    const tenureSlider = screen.getByRole('slider', { name: /adjust loan tenure/i });
+    fireEvent.change(tenureSlider, { target: { value: '10' } });
+    expect(screen.getByRole('textbox', { name: /loan tenure/i })).toHaveValue('10');
 
     await user.click(screen.getByRole('button', { name: /reset/i }));
-    expect(screen.getByLabelText(/loan amount/i)).toHaveValue('500000');
-    expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue('10.5');
-    expect(screen.getByLabelText(/loan tenure/i)).toHaveValue('5');
+    expect(screen.getByRole('textbox', { name: /loan amount/i })).toHaveValue('500000');
+    expect(screen.getByRole('textbox', { name: /annual interest rate/i })).toHaveValue('10.5');
+    expect(screen.getByRole('textbox', { name: /loan tenure/i })).toHaveValue('5');
   });
 });
