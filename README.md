@@ -1,5 +1,7 @@
 # Loan EMI Calculator (React + Web Component)
 
+**Live Demo:** [https://emi-calc-beta.vercel.app/](https://emi-calc-beta.vercel.app/)
+
 A reusable **Loan EMI Calculator** built with **React 19, TypeScript, and Vite**, exposed both as a React component (`<LoanEmiCalculator />`) and as a framework-agnostic **Shadow DOM Web Component** (`<loan-emi-calculator>`).
 
 Built for the **Credit Samadhaan — Stage 2 QA Engineer** task with an emphasis on boundary validation, deterministic financial rounding, accessibility, and automated test coverage.
